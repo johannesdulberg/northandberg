@@ -1,3 +1,4 @@
+import os
 from django import template
 from wagtail.models import Site
 
@@ -28,6 +29,23 @@ def main_nav(context):
         # Aktiv ist ein Menüpunkt auch dann, wenn man auf einer seiner Unterseiten ist.
         items.append({"page": child, "active": current_path.startswith(child.path)})
     return {"items": items, "request": request}
+
+
+@register.simple_tag
+def asset_version(path):
+    """Änderungszeit einer statischen Datei, als ?v=… an die Adresse gehängt.
+
+    So lädt der Browser das CSS neu, sobald Tailwind es neu gebaut hat, statt eine
+    alte Fassung aus dem Zwischenspeicher zu zeigen. In der Produktion erledigt das
+    ManifestStaticFilesStorage, dort kommt nichts dazu.
+    """
+    from django.conf import settings
+    from django.contrib.staticfiles import finders
+
+    if not settings.DEBUG:
+        return ""
+    found = finders.find(path)
+    return f"?v={int(os.path.getmtime(found))}" if found else ""
 
 
 @register.simple_tag(takes_context=True)

@@ -1,4 +1,4 @@
-{% load static wagtailcore_tags wagtailuserbar %}
+{% load static wagtailcore_tags wagtailuserbar core_tags %}
 
 <!DOCTYPE html>
 <html lang="de">
@@ -24,7 +24,7 @@
         {% endif %}
 
         {# Global stylesheets #}
-        <link rel="stylesheet" type="text/css" href="{% static 'css/tailwind.css' %}">
+        <link rel="stylesheet" type="text/css" href="{% static 'css/tailwind.css' %}{% asset_version 'css/tailwind.css' %}">
 
         {% block extra_css %}
         {# Override this in templates to add extra stylesheets #}
