@@ -55,3 +55,19 @@ class ShopTests(TestCase):
         html = self.client.get("/").content.decode()
         nav = html[html.index('id="main-nav"') : html.index("</nav>")]
         self.assertIn(">Prints</a>", nav)
+
+
+class AdminMenuTests(TestCase):
+    def test_menu_links_lead_to_prints(self):
+        from django.contrib.auth import get_user_model
+
+        call_command("seite_einrichten", stdout=open("/dev/null", "w"))
+        shop = ShopIndexPage.objects.get()
+        user = get_user_model().objects.create_superuser("admin", "a@example.com", "pw")
+        self.client.force_login(user)
+        self.assertRedirects(self.client.get("/admin/motive/"), f"/admin/pages/{shop.pk}/", fetch_redirect_response=False)
+        self.assertRedirects(
+            self.client.get("/admin/motive/neu/"), f"/admin/pages/add/shop/productpage/{shop.pk}/", fetch_redirect_response=False
+        )
+        self.assertEqual(self.client.get(f"/admin/pages/add/shop/productpage/{shop.pk}/").status_code, 200)
+        self.assertIn("Neues Motiv", self.client.get("/admin/").content.decode())
