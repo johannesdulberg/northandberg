@@ -17,8 +17,8 @@
             </nav>
             {# Warenkorb, immer sichtbar #}
             <a href="{% url 'shop_cart' %}" class="relative -m-1 p-1 transition-colors hover:text-accent-light md:order-last" aria-label="Warenkorb{% if cart_count %}, {{ cart_count }} Artikel{% endif %}">
-                <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>
-                {% if cart_count %}<span class="absolute -right-1.5 -top-1 flex size-5 items-center justify-center rounded-full bg-accent text-[0.65rem] font-semibold">{{ cart_count }}</span>{% endif %}
+                <svg class="block size-6" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>
+                {% if cart_count %}<span class="absolute -right-2 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[0.65rem] font-semibold leading-none">{{ cart_count }}</span>{% endif %}
             </a>
             {# Das Auf- und Zuklappen macht site.js. Die Symbole wechseln über aria-expanded. #}
             <button type="button" data-nav-toggle aria-controls="main-nav" aria-expanded="false" aria-label="Menü"
