@@ -1,0 +1,18 @@
+{% load wagtailcore_tags wagtailimages_tags core_tags shop_tags %}
+<a href="{% pageurl product %}" class="group block">
+    <div class="relative aspect-[4/5] overflow-hidden bg-panel">
+        {% with image=product.main_image %}
+        {% if image %}
+        {% srcset_image image fill-{400x500,800x1000} format-webp sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" alt="" loading="lazy" style=image|focal_position class="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" %}
+        {% endif %}
+        {% endwith %}
+        {% if product.sold_out %}
+        <span class="absolute left-3 top-3 bg-paper/85 px-3 py-1 text-xs uppercase tracking-[0.18em]">Ausverkauft</span>
+        {% endif %}
+    </div>
+    <div class="mt-3 flex items-baseline justify-between gap-4">
+        <h2 class="font-display font-semibold tracking-wide transition-colors group-hover:text-accent-light">{{ product.title }}</h2>
+        {% if product.min_price %}<span class="shrink-0 text-sm text-ink/80">{% if product.has_price_range %}ab {% endif %}{{ product.min_price|euro }}</span>{% endif %}
+    </div>
+    {% if product.location %}<p class="mt-0.5 text-sm text-muted">{{ product.location }}</p>{% endif %}
+</a>

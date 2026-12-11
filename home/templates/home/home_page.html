@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load wagtailimages_tags core_tags %}
+{% load wagtailcore_tags wagtailimages_tags core_tags %}
 
 {% block body_class %}template-homepage{% endblock %}
 {# Das Titelbild läuft unter der festen Kopfleiste durch. #}
@@ -18,7 +18,19 @@
     </div>
 </section>
 
-<section class="page-frame pt-16">
-    <p class="text-muted">Der Shop ist im Aufbau.</p>
+<section class="page-frame pt-14 md:pt-20">
+    <div class="flex items-baseline justify-between gap-6">
+        <h2 class="page-title text-2xl md:text-3xl">Prints</h2>
+        {% if shop_page %}<a href="{% pageurl shop_page %}" class="text-xs uppercase tracking-[0.2em] text-muted transition-colors hover:text-ink">Alle ansehen &rarr;</a>{% endif %}
+    </div>
+    {% if products %}
+    <ul class="mt-8 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {% for product in products %}
+        <li>{% include "shop/includes/product_card.html" with product=product %}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="mt-8 text-muted">Bald gibt es hier die ersten Prints.</p>
+    {% endif %}
 </section>
 {% endblock content %}

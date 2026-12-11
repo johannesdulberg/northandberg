@@ -9,6 +9,15 @@ document.querySelectorAll("[data-nav-toggle]").forEach((button) => {
     });
 });
 
+// Formular, das noch nichts verschickt: Absenden abfangen und das offen sagen.
+document.querySelectorAll("form[data-inactive-form]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const note = form.querySelector("[data-form-note]");
+        if (note) note.hidden = false;
+    });
+});
+
 // Großansicht: Ein Klick auf ein Galeriebild (data-lightbox-item) öffnet es groß.
 // Blättern lässt sich durch alle Bilder desselben Bereichs (data-lightbox-group),
 // mit den Pfeilen, den Pfeiltasten oder per Wischen. Esc oder das X schließt.

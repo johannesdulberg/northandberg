@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+<div class="page-frame page-top">
+    {% include "includes/page_heading.html" with title=page.title intro=page.intro %}
+    {% if products %}
+    <ul class="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {% for product in products %}
+        <li>{% include "shop/includes/product_card.html" with product=product %}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="mt-10 text-muted">Bald gibt es hier die ersten Prints.</p>
+    {% endif %}
+</div>
+{% endblock content %}

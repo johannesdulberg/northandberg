@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "core",
     "home",
     "pages",
+    "shop",
     "wagtail.contrib.forms",
     "wagtail.contrib.settings",
     "wagtail.contrib.redirects",

@@ -19,6 +19,7 @@ class SiteTests(TestCase):
         call_command("seite_einrichten", stdout=open("/dev/null", "w"))
         call_command("seite_einrichten", stdout=open("/dev/null", "w"))
         self.assertEqual(StandardPage.objects.count(), 5)
+        self.assertEqual(self.client.get("/prints/").status_code, 200)
         html = self.client.get("/").content.decode()
         footer = html[html.index("<footer") :]
         for slug in ["impressum", "datenschutz", "agb", "widerruf", "versand"]:

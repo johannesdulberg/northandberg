@@ -50,6 +50,13 @@ class SiteSettings(BaseSiteSetting, ClusterableModel):
         help_text="Kleine Zeile unter dem Namen oben links.",
     )
 
+    price_note = models.CharField(
+        "Hinweis unter Preisen",
+        max_length=120,
+        default="inkl. MwSt., zzgl. Versand",
+        help_text="Bei Kleinunternehmerregelung z. B.: Kein Ausweis der MwSt. (§ 19 UStG), zzgl. Versand",
+    )
+
     contact_name = models.CharField("Name / Firma", max_length=100, blank=True)
     street = models.CharField("Straße und Hausnummer", max_length=100, blank=True)
     postal_code_city = models.CharField("PLZ und Ort", max_length=100, blank=True)
@@ -61,6 +68,7 @@ class SiteSettings(BaseSiteSetting, ClusterableModel):
             [FieldPanel("brand_name"), FieldPanel("tagline")],
             heading="Kopfzeile",
         ),
+        FieldPanel("price_note"),
         MultiFieldPanel(
             [
                 FieldPanel("contact_name"),

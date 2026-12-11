@@ -1,4 +1,4 @@
-"""Legt die Pflichtseiten eines Shops an, falls sie fehlen.
+"""Legt die Shop-Übersicht (/prints/) und die Pflichtseiten an, falls sie fehlen.
 
     docker compose exec web python manage.py seite_einrichten
 
@@ -13,6 +13,7 @@ from wagtail.models import Site
 
 from core.checks import require_current_database
 from pages.models import StandardPage
+from shop.models import ShopIndexPage
 
 LEGAL = [
     ("Impressum", "impressum"),
@@ -30,6 +31,10 @@ class Command(BaseCommand):
         require_current_database()
         home = Site.objects.get(is_default_site=True).root_page
         existing = set(home.get_children().values_list("slug", flat=True))
+        if not ShopIndexPage.objects.exists():
+            shop = home.add_child(instance=ShopIndexPage(title="Prints", slug="prints", show_in_menus=True))
+            shop.save_revision().publish()
+            self.stdout.write(self.style.SUCCESS("Angelegt: /prints/"))
         for title, slug in LEGAL:
             if slug in existing:
                 continue

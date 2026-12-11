@@ -31,3 +31,11 @@ class HomePage(Page):
 
     class Meta:
         verbose_name = "Startseite"
+
+    def get_context(self, request, *args, **kwargs):
+        from shop.models import ProductPage, ShopIndexPage  # shop hängt von home ab, nicht umgekehrt
+
+        context = super().get_context(request, *args, **kwargs)
+        context["products"] = ProductPage.objects.descendant_of(self).live().specific()[:6]
+        context["shop_page"] = ShopIndexPage.objects.child_of(self).live().first()
+        return context

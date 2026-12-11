@@ -1,0 +1,57 @@
+from decimal import Decimal
+
+from django.core.management import call_command
+from django.test import TestCase
+from wagtail.images.tests.utils import get_test_image_file
+from wagtail.images import get_image_model
+from wagtail.models import Site
+
+from shop.models import Paper, ProductImage, ProductPage, ProductVariant, ShopIndexPage
+from shop.templatetags.shop_tags import euro
+
+
+class EuroTests(TestCase):
+    def test_format(self):
+        self.assertEqual(euro(Decimal("39.5")), "39,50 €")
+        self.assertEqual(euro(Decimal("1249")), "1.249,00 €")
+
+
+class ShopTests(TestCase):
+    def setUp(self):
+        call_command("seite_einrichten", stdout=open("/dev/null", "w"))
+        self.shop = ShopIndexPage.objects.get()
+        image = get_image_model().objects.create(title="Test", file=get_test_image_file())
+        rag = Paper.objects.create(name="Hahnemühle Photo Rag", description="308 g/m², matt")
+        baryta = Paper.objects.create(name="Baryta")
+        self.product = self.shop.add_child(instance=ProductPage(title="Nebelwald", slug="nebelwald", location="Sauerland"))
+        ProductImage.objects.create(page=self.product, image=image)
+        ProductVariant.objects.create(page=self.product, paper=rag, size="A3", price=Decimal("89"), stock=0, sort_order=0)
+        ProductVariant.objects.create(page=self.product, paper=baryta, size="A4", price=Decimal("49"), stock=1, sort_order=1)
+        self.product.save_revision().publish()
+
+    def test_overview_and_home_list_product_with_lowest_available_price(self):
+        for url in ["/prints/", "/"]:
+            html = self.client.get(url).content.decode()
+            self.assertIn("Nebelwald", html)
+            self.assertIn("49,00 €", html)
+            self.assertNotIn("ab 49,00 €", html)  # nur eine Variante lieferbar
+
+    def test_product_page_shows_variants_and_stock(self):
+        html = self.client.get("/prints/nebelwald/").content.decode()
+        self.assertIn("Hahnemühle Photo Rag · A3", html)
+        self.assertIn("Ausverkauft", html)
+        self.assertIn("Nur noch 1 Stück", html)
+        self.assertIn("inkl. MwSt., zzgl. Versand", html)
+        baryta = ProductVariant.objects.get(size="A4")
+        self.assertRegex(html, rf'value="{baryta.pk}" class="peer sr-only"\s+checked')
+
+    def test_sold_out_when_no_stock(self):
+        ProductVariant.objects.update(stock=0)
+        html = self.client.get("/prints/nebelwald/").content.decode()
+        self.assertIn("disabled", html[html.index('type="submit"') - 10 : html.index('type="submit"') + 40])
+        self.assertIn("Ausverkauft", self.client.get("/prints/").content.decode())
+
+    def test_prints_in_menu(self):
+        html = self.client.get("/").content.decode()
+        nav = html[html.index('id="main-nav"') : html.index("</nav>")]
+        self.assertIn(">Prints</a>", nav)
