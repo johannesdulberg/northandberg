@@ -138,5 +138,18 @@ class ProductVariant(Orderable):
         return f"{self.page.title}: {self.paper}, {self.size}"
 
     @property
+    def available(self):
+        """Bestand minus das, was gerade in offenen Bestellungen reserviert ist."""
+        if not hasattr(self, "_available"):
+            from .orders import reserved_quantity
+
+            self._available = max(0, self.stock - reserved_quantity(self.pk))
+        return self._available
+
+    @property
     def in_stock(self):
-        return self.stock > 0
+        return self.available > 0
+
+
+# Bestellungen liegen in orders.py, gehören aber zur App "shop".
+from .orders import Order, OrderItem  # noqa: E402,F401

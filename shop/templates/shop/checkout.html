@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags shop_tags %}
+
+{% block title %}Kasse{% endblock %}
+
+{% block content %}
+{% with site_settings=settings.core.SiteSettings %}
+<div class="page-frame page-top">
+    {% include "includes/page_heading.html" with title="Kasse" %}
+
+    <form method="post" novalidate class="mt-10 grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
+        {% csrf_token %}
+        <fieldset class="grid content-start gap-5">
+            <legend class="mb-5 font-display text-lg font-semibold">Lieferadresse</legend>
+            {% if form.non_field_errors %}<p class="text-sm text-accent-light">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+            {% for field in form %}
+            <label class="grid gap-1.5 text-sm {% if field.name == 'postal_code' %}sm:max-w-40{% endif %}">
+                <span>{{ field.label }}{% if not field.field.required %} <span class="text-muted">(optional)</span>{% endif %}</span>
+                <input type="{{ field.field.widget.input_type }}" name="{{ field.html_name }}" value="{{ field.value|default:'' }}"
+                       {% for k, v in field.field.widget.attrs.items %}{{ k }}="{{ v }}" {% endfor %}
+                       {% if field.field.required %}required{% endif %}
+                       class="border {% if field.errors %}border-accent-light{% else %}border-line{% endif %} bg-paper px-4 py-3 text-base outline-none focus:border-ink">
+                {% for error in field.errors %}<span class="text-accent-light">{{ error }}</span>{% endfor %}
+            </label>
+            {% endfor %}
+            <p class="text-sm text-muted">Versand vorerst nur innerhalb Deutschlands.</p>
+        </fieldset>
+
+        <aside class="lg:sticky lg:top-28 lg:self-start">
+            <div class="bg-panel p-6">
+                <h2 class="font-display text-lg font-semibold">Deine Bestellung</h2>
+                <div class="mt-3">
+                    {% include "shop/includes/order_summary.html" with items=lines subtotal=subtotal shipping=shipping total=total %}
+                </div>
+                <p class="mt-2 text-xs text-muted">{{ site_settings.price_note }}</p>
+                {% comment %}Pflichtangaben vor dem Kauf (Button-Lösung, § 312j BGB).{% endcomment %}
+                <p class="mt-5 text-xs leading-relaxed text-muted">
+                    Mit deiner Bestellung erklärst du dich mit unseren <a class="underline" href="/agb/">AGB</a> einverstanden.
+                    Hinweise zu deinem <a class="underline" href="/widerruf/">Widerrufsrecht</a> und zum
+                    <a class="underline" href="/datenschutz/">Datenschutz</a>.
+                </p>
+                <button type="submit"
+                        class="mt-5 w-full bg-accent py-3.5 text-sm font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:bg-accent-light">Zahlungspflichtig bestellen</button>
+                <p class="mt-3 text-center text-xs text-muted">Danach geht es zur Zahlung. Die Prints sind 30 Minuten für dich reserviert.</p>
+            </div>
+            <a href="{% url 'shop_cart' %}" class="mt-5 block text-center text-xs uppercase tracking-[0.2em] text-muted hover:text-ink">&larr; Zurück zum Warenkorb</a>
+        </aside>
+    </form>
+</div>
+{% endwith %}
+{% endblock content %}

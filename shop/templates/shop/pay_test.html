@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+
+{% block title %}Testzahlung{% endblock %}
+
+{% block content %}
+<div class="page-frame page-top">
+    <div class="mx-auto max-w-lg text-center">
+        <p class="text-xs uppercase tracking-[0.2em] text-accent-light">Nur zum Testen</p>
+        <h1 class="page-title mt-3">Zahlung</h1>
+        <p class="mt-4 text-ink/80">Hier kommt später Stripe. Bestellung {{ order.number }} über {{ order.total|euro }}.</p>
+        <form method="post" action="{% url 'shop_pay_test' order.token %}" class="mt-8 grid gap-3">
+            {% csrf_token %}
+            <button name="result" value="ok" class="bg-accent py-3.5 text-sm font-medium uppercase tracking-[0.18em] text-ink hover:bg-accent-light">Zahlung simulieren: erfolgreich</button>
+            <button name="result" value="cancel" class="border border-line py-3.5 text-sm uppercase tracking-[0.18em] hover:border-ink">Zahlung abbrechen</button>
+        </form>
+    </div>
+</div>
+{% endblock content %}

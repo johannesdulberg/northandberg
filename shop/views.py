@@ -15,7 +15,7 @@ def cart_add(request):
     if after > before:
         messages.success(request, f"„{variant.page.title}“ liegt im Warenkorb.")
     else:
-        messages.info(request, f"Mehr als {variant.stock} von „{variant.page.title}“ ({variant.size}) gibt es nicht.")
+        messages.info(request, f"Mehr als {variant.available} von „{variant.page.title}“ ({variant.size}) gibt es nicht.")
     return redirect("shop_cart")
 
 
@@ -44,6 +44,6 @@ def cart_update(request):
         cart.remove(variant_id)
     else:
         variant = get_object_or_404(ProductVariant, pk=variant_id)
-        quantity = max(0, min(int(request.POST.get("quantity", 1)), variant.stock))
+        quantity = max(0, min(int(request.POST.get("quantity", 1)), variant.available))
         cart.set(variant_id, quantity)
     return redirect("shop_cart")

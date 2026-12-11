@@ -217,3 +217,8 @@ WAGTAILDOCS_MAX_UPLOAD_SIZE = 50 * 1024 * 1024  # 50MB, wegen der Videos
 # Nötig für Videos: Browser fordern sie in Teilstücken an, was nginx kann, die
 # Auslieferung durch Django aber nicht.
 WAGTAILDOCS_SERVE_METHOD = "direct"
+
+
+# Shop: Testzahlung statt Stripe (nur zum Ausprobieren). Aus, außer ausdrücklich
+# gesetzt; in der Entwicklung an (dev.py).
+SHOP_TEST_PAYMENT = os.environ.get("SHOP_TEST_PAYMENT") == "1"

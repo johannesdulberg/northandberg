@@ -1,3 +1,4 @@
+import os
 from .base import *
 
 # SECURITY WARNING: don't run with debug turned on in production!
@@ -16,3 +17,6 @@ try:
     from .local import *
 except ImportError:
     pass
+
+# Testzahlung im Shop (statt Stripe).
+SHOP_TEST_PAYMENT = os.environ.get("SHOP_TEST_PAYMENT", "1") == "1"

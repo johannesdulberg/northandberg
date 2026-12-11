@@ -1,0 +1,15 @@
+{% load shop_tags %}
+{% with order=self.instance %}
+{% if order.pk %}
+<table class="listing">
+    <thead><tr><th>Motiv</th><th>Papier · Größe</th><th>Anzahl</th><th>Einzelpreis</th><th>Summe</th></tr></thead>
+    <tbody>
+        {% for item in order.items.all %}
+        <tr><td>{{ item.title }}</td><td>{{ item.paper }} · {{ item.size }}</td><td>{{ item.quantity }}</td><td>{{ item.price|euro }}</td><td>{{ item.total|euro }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+<p style="margin-top:1em">Zwischensumme {{ order.subtotal|euro }} · Versand {{ order.shipping|euro }} · <strong>Gesamt {{ order.total|euro }}</strong></p>
+<p>Bestellt am {{ order.created_at|date:"d.m.Y H:i" }}{% if order.is_reserving %} · Prints reserviert bis {{ order.reservation_expires_at|date:"H:i" }}{% endif %}</p>
+{% endif %}
+{% endwith %}

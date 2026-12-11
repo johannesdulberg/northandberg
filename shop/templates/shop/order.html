@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+
+{% block title %}Bestellung {{ order.number }}{% endblock %}
+
+{% block content %}
+<div class="page-frame page-top">
+    <div class="mx-auto max-w-2xl">
+        {% if order.status == "offen" %}
+        <h1 class="page-title">Fast geschafft</h1>
+        <p class="mt-4 text-ink/80">Die Zahlung für Bestellung {{ order.number }} steht noch aus.</p>
+        <a href="{% url 'shop_pay' order.token %}" class="mt-6 inline-block bg-accent px-8 py-3.5 text-sm font-medium uppercase tracking-[0.18em] text-ink hover:bg-accent-light">Jetzt bezahlen</a>
+        {% elif order.status == "abgebrochen" %}
+        <h1 class="page-title">Abgebrochen</h1>
+        <p class="mt-4 text-ink/80">Bestellung {{ order.number }} wurde nicht bezahlt und ist verfallen.</p>
+        {% else %}
+        <h1 class="page-title">Danke!</h1>
+        <span class="mt-3 block h-0.5 w-10 bg-accent" aria-hidden="true"></span>
+        <p class="mt-5 text-ink/80">
+            Deine Bestellung <strong>{{ order.number }}</strong> ist {% if order.status == "verschickt" %}unterwegs{% else %}bezahlt{% endif %}.
+            {% if order.status == "bezahlt" %}Wir packen sie sorgfältig ein und melden uns, sobald sie verschickt ist.{% endif %}
+        </p>
+        {% if order.tracking_number %}<p class="mt-2 text-ink/80">Sendungsnummer: {{ order.tracking_number }}</p>{% endif %}
+        {% endif %}
+
+        <div class="mt-10 grid gap-10 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <div>
+                <h2 class="text-xs uppercase tracking-[0.2em] text-muted">Bestellung</h2>
+                <div class="mt-2">{% include "shop/includes/order_summary.html" with items=items subtotal=order.subtotal shipping=order.shipping total=order.total %}</div>
+            </div>
+            <div>
+                <h2 class="text-xs uppercase tracking-[0.2em] text-muted">Lieferadresse</h2>
+                <address class="mt-3 text-sm not-italic leading-relaxed">
+                    {{ order.name }}<br>{{ order.street }}<br>{% if order.address_extra %}{{ order.address_extra }}<br>{% endif %}{{ order.postal_code }} {{ order.city }}<br>{{ order.country }}
+                </address>
+                <p class="mt-3 text-sm text-muted">{{ order.email }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

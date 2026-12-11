@@ -47,8 +47,8 @@
                                 </span>
                                 <span class="shrink-0 text-right">
                                     <span class="block">{{ variant.price|euro }}</span>
-                                    <span class="block text-xs {% if variant.in_stock and variant.stock <= 2 %}text-accent-light{% else %}text-muted{% endif %}">
-                                        {% if not variant.in_stock %}Ausverkauft{% elif variant.stock == 1 %}Nur noch 1 Stück{% elif variant.stock <= 2 %}Nur noch {{ variant.stock }} Stück{% else %}Auf Lager{% endif %}
+                                    <span class="block text-xs {% if variant.in_stock and variant.available <= 2 %}text-accent-light{% else %}text-muted{% endif %}">
+                                        {% if not variant.in_stock %}Ausverkauft{% elif variant.available == 1 %}Nur noch 1 Stück{% elif variant.available <= 2 %}Nur noch {{ variant.available }} Stück{% else %}Auf Lager{% endif %}
                                     </span>
                                 </span>
                             </span>

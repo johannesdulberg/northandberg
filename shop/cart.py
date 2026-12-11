@@ -26,6 +26,19 @@ class CartLine:
     def total(self):
         return self.variant.price * self.quantity
 
+    # Gleiche Namen wie bei OrderItem, damit dieselbe Übersicht beides anzeigen kann.
+    @property
+    def title(self):
+        return self.product.title
+
+    @property
+    def paper(self):
+        return self.variant.paper
+
+    @property
+    def size(self):
+        return self.variant.size
+
 
 class Cart:
     def __init__(self, request):
@@ -39,7 +52,7 @@ class Cart:
 
     def add(self, variant, quantity=1):
         """Legt hinzu, höchstens so viele wie da sind. Gibt die neue Anzahl zurück."""
-        new = min(self.items.get(variant.pk, 0) + quantity, variant.stock)
+        new = min(self.items.get(variant.pk, 0) + quantity, variant.available)
         if new > 0:
             self.items[variant.pk] = new
         self._save()
@@ -66,13 +79,13 @@ class Cart:
         lines, notes = [], []
         for variant_id, quantity in list(self.items.items()):
             variant = found.get(variant_id)
-            if variant is None or variant.stock == 0:
+            if variant is None or variant.available == 0:
                 self.items.pop(variant_id)
                 notes.append("Ein Print ist inzwischen ausverkauft und wurde aus dem Warenkorb entfernt.")
                 continue
-            if quantity > variant.stock:
-                self.items[variant_id] = quantity = variant.stock
-                notes.append(f"Von „{variant.page.title}“ sind nur noch {variant.stock} da, die Menge wurde angepasst.")
+            if quantity > variant.available:
+                self.items[variant_id] = quantity = variant.available
+                notes.append(f"Von „{variant.page.title}“ sind nur noch {variant.available} da, die Menge wurde angepasst.")
             lines.append(CartLine(variant, quantity))
         if notes:
             self._save()

@@ -4,8 +4,13 @@ from django.shortcuts import redirect
 from django.urls import path, reverse
 from wagtail import hooks
 from wagtail.admin.menu import MenuItem
+from wagtail.admin.panels import FieldPanel, FieldRowPanel, HelpPanel, MultiFieldPanel
+from wagtail.admin.ui.tables import Column
+from wagtail.permission_policies import ModelPermissionPolicy
+from wagtail.snippets.models import register_snippet
+from wagtail.snippets.views.snippets import SnippetViewSet
 
-from .models import ShopIndexPage
+from .models import Order, ShopIndexPage
 
 
 def _shop_page():
@@ -56,3 +61,64 @@ def publish_first(menu_items, request, context):
         if item.name == "action-publish":
             menu_items.insert(0, menu_items.pop(index))
             break
+
+
+class OrderPermissionPolicy(ModelPermissionPolicy):
+    """Bestellungen entstehen nur über die Kasse: kein "Hinzufügen" im Admin."""
+
+    def user_has_permission(self, user, action):
+        if action == "add":
+            return False
+        return super().user_has_permission(user, action)
+
+    def user_has_any_permission(self, user, actions):
+        return any(self.user_has_permission(user, action) for action in actions)
+
+
+class OrderViewSet(SnippetViewSet):
+    """Bestellungen im Admin: Liste mit Filter nach Status, Detailansicht.
+
+    Ändern lassen sich nur Status, Sendungsnummer und Notiz. Kunde, Adresse und
+    Positionen bleiben so, wie bestellt wurde.
+    """
+
+    model = Order
+    icon = "list-ul"
+    menu_label = "Bestellungen"
+    menu_order = 92
+    add_to_admin_menu = True
+    list_display = ["number", "name", Column("total_display", label="Gesamt"), "status", "created_at"]
+    list_filter = ["status"]
+    search_fields = ["number", "name", "email"]
+    inspect_view_enabled = True
+    copy_view_enabled = False
+
+    @property
+    def permission_policy(self):
+        return OrderPermissionPolicy(self.model)
+
+    panels = [
+        MultiFieldPanel(
+            [FieldPanel("status"), FieldPanel("tracking_number"), FieldPanel("note")],
+            heading="Bearbeiten",
+        ),
+        HelpPanel(template="shop/admin/order_details.html", heading="Bestellung"),
+        MultiFieldPanel(
+            [
+                FieldPanel("number", read_only=True),
+                FieldRowPanel([FieldPanel("name", read_only=True), FieldPanel("email", read_only=True)]),
+                FieldPanel("street", read_only=True),
+                FieldPanel("address_extra", read_only=True),
+                FieldRowPanel([FieldPanel("postal_code", read_only=True), FieldPanel("city", read_only=True)]),
+                FieldPanel("country", read_only=True),
+            ],
+            heading="Kunde und Lieferadresse",
+        ),
+        MultiFieldPanel(
+            [FieldPanel("payment_id", read_only=True), FieldPanel("paid_at", read_only=True), FieldPanel("shipped_at", read_only=True)],
+            heading="Zahlung und Versand",
+        ),
+    ]
+
+
+register_snippet(OrderViewSet)

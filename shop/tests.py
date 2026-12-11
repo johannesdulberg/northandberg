@@ -138,3 +138,105 @@ class CartTests(TestCase):
         html = self.client.get("/prints/nebelwald/").content.decode()
         self.assertIn('action="/warenkorb/hinzufuegen/"', html)
         self.assertIn("csrfmiddlewaretoken", html)
+
+
+class CheckoutTests(TestCase):
+    ADDRESS = {"email": "kunde@example.com", "name": "Erika Muster", "street": "Weg 1", "postal_code": "59494", "city": "Soest"}
+
+    def setUp(self):
+        call_command("seite_einrichten", stdout=open("/dev/null", "w"))
+        shop = ShopIndexPage.objects.get()
+        image = get_image_model().objects.create(title="Test", file=get_test_image_file())
+        product = shop.add_child(instance=ProductPage(title="Nebelwald", slug="nebelwald"))
+        ProductImage.objects.create(page=product, image=image)
+        self.variant = ProductVariant.objects.create(page=product, paper="Rag", size="A3", price=Decimal("89"), stock=1)
+        product.save_revision().publish()
+
+    def order_now(self, client=None):
+        client = client or self.client
+        client.post("/warenkorb/hinzufuegen/", {"variant": self.variant.pk})
+        return client.post("/warenkorb/kasse/", self.ADDRESS)
+
+    def test_checkout_creates_open_order_with_copy_and_reserves(self):
+        from shop.models import Order
+
+        response = self.order_now()
+        order = Order.objects.get()
+        self.assertRedirects(response, f"/warenkorb/bezahlen/{order.token}/")
+        self.assertEqual(order.status, "offen")
+        self.assertRegex(order.number, r"^NB-\d{4}-0001$")
+        self.assertEqual(order.total, Decimal("89"))
+        item = order.items.get()
+        self.assertEqual((item.title, item.paper, item.size, item.price), ("Nebelwald", "Rag", "A3", Decimal("89")))
+        # Reserviert: für andere ausverkauft, Bestand selbst noch unverändert.
+        self.variant.refresh_from_db()
+        self.assertEqual(self.variant.stock, 1)
+        self.assertFalse(ProductVariant.objects.get(pk=self.variant.pk).in_stock)
+        self.assertIn("Ausverkauft", self.client.get("/prints/nebelwald/").content.decode())
+
+    def test_second_customer_cannot_buy_reserved_print(self):
+        from django.test import Client
+
+        from shop.models import Order
+
+        self.order_now()
+        other = Client()
+        other.session.save()
+        response = self.order_now(other)
+        self.assertEqual(Order.objects.count(), 1)
+        self.assertRedirects(response, "/warenkorb/", fetch_redirect_response=False)
+
+    def test_paid_deducts_stock_once_and_clears_cart(self):
+        from shop.models import Order
+
+        self.order_now()
+        order = Order.objects.get()
+        response = self.client.post(f"/warenkorb/bezahlen/{order.token}/test/", {"result": "ok"}, follow=True)
+        self.assertContains(response, "Danke!")
+        self.assertContains(response, order.number)
+        order.mark_paid()  # doppelter Webhook: nichts passiert
+        self.variant.refresh_from_db()
+        self.assertEqual(self.variant.stock, 0)
+        self.assertEqual(Order.objects.get().status, "bezahlt")
+        self.assertNotIn("warenkorb", {k: v for k, v in self.client.session.items() if v})
+
+    def test_cancel_releases_reservation(self):
+        from shop.models import Order
+
+        self.order_now()
+        order = Order.objects.get()
+        self.client.post(f"/warenkorb/bezahlen/{order.token}/test/", {"result": "cancel"})
+        self.assertEqual(Order.objects.get().status, "abgebrochen")
+        self.assertTrue(ProductVariant.objects.get(pk=self.variant.pk).in_stock)
+
+    def test_reservation_expires(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from shop.models import Order
+
+        self.order_now()
+        Order.objects.update(created_at=timezone.now() - timedelta(minutes=31))
+        self.assertTrue(ProductVariant.objects.get(pk=self.variant.pk).in_stock)
+
+    def test_invalid_postal_code(self):
+        self.client.post("/warenkorb/hinzufuegen/", {"variant": self.variant.pk})
+        response = self.client.post("/warenkorb/kasse/", {**self.ADDRESS, "postal_code": "123"})
+        self.assertContains(response, "5 Ziffern")
+
+    def test_admin_lists_orders(self):
+        from django.contrib.auth import get_user_model
+
+        from shop.models import Order
+
+        self.order_now()
+        order = Order.objects.get()
+        self.client.force_login(get_user_model().objects.create_superuser("admin", "a@example.com", "pw"))
+        listing = self.client.get("/admin/snippets/shop/order/")
+        self.assertContains(listing, order.number)
+        self.assertContains(listing, "89,00 €")
+        self.assertNotContains(listing, "Bestellung hinzufügen")
+        edit = self.client.get(f"/admin/snippets/shop/order/edit/{order.pk}/")
+        self.assertContains(edit, "Nebelwald")
+        self.assertContains(edit, "Erika Muster")
