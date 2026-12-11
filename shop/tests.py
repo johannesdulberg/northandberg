@@ -70,3 +70,22 @@ class AdminMenuTests(TestCase):
         )
         self.assertEqual(self.client.get(f"/admin/pages/add/shop/productpage/{shop.pk}/").status_code, 200)
         self.assertIn("Neues Motiv", self.client.get("/admin/").content.decode())
+
+
+class ExamplePrintsTests(TestCase):
+    def test_creates_six_prints_and_hero_once(self):
+        import tempfile
+
+        from django.test import override_settings
+
+        from home.models import HomePage
+
+        with tempfile.TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
+            call_command("beispielprints", stdout=open("/dev/null", "w"))
+            call_command("beispielprints", stdout=open("/dev/null", "w"))
+            self.assertEqual(ProductPage.objects.live().count(), 6)
+            self.assertEqual(ProductVariant.objects.count(), 12)
+            self.assertIsNotNone(HomePage.objects.get().hero_image)
+            html = self.client.get("/").content.decode()
+            self.assertIn("Bergsee im Morgennebel", html)
+            self.assertEqual(self.client.get("/prints/unter-segeln/").status_code, 200)
