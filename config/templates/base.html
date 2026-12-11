@@ -42,6 +42,15 @@
         {# Trennlinie unter der Kopfzeile, bisher nur auf der Foto-Seite. #}
         {% block header_divider %}{% endblock %}
 
+        {% if messages %}
+        {# Kurze Hinweise, z. B. "liegt im Warenkorb" #}
+        <div class="page-frame pt-6" role="status">
+            {% for message in messages %}
+            <p class="border-l-2 {% if message.level_tag == 'warning' %}border-accent-light{% else %}border-ink/60{% endif %} bg-panel px-4 py-3 text-sm">{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
         <main id="inhalt" class="flex-1">
             {% block content %}{% endblock %}
         </main>

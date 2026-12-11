@@ -3,7 +3,8 @@
 ## Shop
 
 - [ ] **Produkte:** Motiv, Formate/Größen, Papier, Preise, Bilder. Varianten als eigene Zeilen (Format × Papier).
-- [ ] **Warenkorb und Kasse** mit Stripe Checkout (Karte, PayPal, Klarna über Stripe).
+- [x] **Warenkorb** (Session, ohne Login; nie mehr als der Bestand).
+- [ ] **Kasse** mit Stripe Checkout (Karte, PayPal, Klarna über Stripe), danach Bestand abziehen.
 - [ ] **Bestellungen** speichern, Status (bezahlt, gedruckt, verschickt), Mail an Kunde und Jonas.
 - [ ] **Rechnungen** über die Lexware-Office-API erzeugen und verschicken.
 - [ ] **Versand:** DHL-Labels (erst von Hand, später API).

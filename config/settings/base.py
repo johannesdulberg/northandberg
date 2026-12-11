@@ -80,6 +80,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 # Stellt die Einstellungen aus dem Admin in Templates bereit (settings.core.SiteSettings).
                 "wagtail.contrib.settings.context_processors.settings",
+                "shop.context_processors.cart_count",
             ],
         },
     },

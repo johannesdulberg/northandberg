@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtailimages_tags shop_tags %}
+
+{% block title %}Warenkorb{% endblock %}
+
+{% block content %}
+{% with site_settings=settings.core.SiteSettings %}
+<div class="page-frame page-top">
+    {% include "includes/page_heading.html" with title="Warenkorb" %}
+
+    {% if lines %}
+    <div class="mt-10 grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-16">
+        <ul class="divide-y divide-line border-y border-line">
+            {% for line in lines %}
+            <li class="flex gap-4 py-5 sm:gap-6">
+                <a href="{% pageurl line.product %}" class="block w-24 shrink-0 bg-panel sm:w-32">
+                    {% with image=line.product.main_image %}
+                    {% if image %}{% image image fill-256x320 format-webp alt="" class="block h-auto w-full" %}{% endif %}
+                    {% endwith %}
+                </a>
+                <div class="flex min-w-0 flex-1 flex-col">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="min-w-0">
+                            <a href="{% pageurl line.product %}" class="font-display font-semibold hover:text-accent-light">{{ line.product.title }}</a>
+                            <p class="mt-1 text-sm text-muted">{{ line.variant.paper }} · {{ line.variant.size }}</p>
+                            <p class="mt-1 text-sm text-muted">{{ line.variant.price|euro }} pro Stück</p>
+                        </div>
+                        <p class="shrink-0">{{ line.total|euro }}</p>
+                    </div>
+                    <div class="mt-auto flex items-center gap-4 pt-4">
+                        <form method="post" action="{% url 'shop_cart_update' %}" class="flex items-center gap-2">
+                            {% csrf_token %}
+                            <input type="hidden" name="variant" value="{{ line.variant.pk }}">
+                            <label class="text-sm text-muted" for="menge-{{ line.variant.pk }}">Anzahl</label>
+                            <select id="menge-{{ line.variant.pk }}" name="quantity" onchange="this.form.submit()"
+                                    class="border border-line bg-paper px-2 py-1 text-sm">
+                                {% for n in quantity_choices %}{% if n <= line.variant.stock %}
+                                <option value="{{ n }}" {% if n == line.quantity %}selected{% endif %}>{{ n }}</option>
+                                {% endif %}{% endfor %}
+                            </select>
+                            <noscript><button type="submit" class="text-sm underline">Ändern</button></noscript>
+                        </form>
+                        <form method="post" action="{% url 'shop_cart_update' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="variant" value="{{ line.variant.pk }}">
+                            <button type="submit" name="remove" value="1" class="text-sm text-muted underline underline-offset-4 hover:text-ink">Entfernen</button>
+                        </form>
+                    </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <aside class="lg:sticky lg:top-28 lg:self-start">
+            <div class="bg-panel p-6">
+                <div class="flex items-baseline justify-between">
+                    <span>Zwischensumme</span>
+                    <span class="font-display text-xl font-semibold">{{ subtotal|euro }}</span>
+                </div>
+                <p class="mt-2 text-xs text-muted">{{ site_settings.price_note }}. Versandkosten kommen im nächsten Schritt dazu.</p>
+                <button type="button" disabled
+                        class="mt-6 w-full bg-accent py-3.5 text-sm font-medium uppercase tracking-[0.18em] text-ink disabled:cursor-not-allowed disabled:opacity-40">Zur Kasse</button>
+                <p class="mt-3 text-center text-xs text-muted">Die Kasse kommt bald.</p>
+            </div>
+            <a href="{{ shop_url }}" class="mt-5 block text-center text-xs uppercase tracking-[0.2em] text-muted hover:text-ink">&larr; Weiter stöbern</a>
+        </aside>
+    </div>
+    {% else %}
+    <p class="mt-8 text-muted">Dein Warenkorb ist leer.</p>
+    <a href="{{ shop_url }}" class="mt-6 inline-block bg-accent px-8 py-3.5 text-sm font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:bg-accent-light">Zu den Prints</a>
+    {% endif %}
+</div>
+{% endwith %}
+{% endblock content %}
