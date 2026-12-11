@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+<article class="page-frame page-top">
+    {% include "includes/page_heading.html" with title=page.title %}
+    <div class="rich-text mt-8 max-w-3xl break-words">{{ page.body|richtext }}</div>
+</article>
+{% endblock content %}

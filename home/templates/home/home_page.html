@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load wagtailimages_tags core_tags %}
+
+{% block body_class %}template-homepage{% endblock %}
+{# Das Titelbild läuft unter der festen Kopfleiste durch. #}
+{% block header_spacer %}{% endblock %}
+
+{% block content %}
+<section class="relative flex h-[88svh] min-h-[32rem] items-end overflow-hidden bg-panel">
+    {% if page.hero_image %}
+    {% srcset_image page.hero_image width-{960,1600,2400} format-webp sizes="100vw" alt="" fetchpriority="high" style=page.hero_image|focal_position class="absolute inset-0 size-full object-cover" %}
+    {% endif %}
+    <div class="absolute inset-0 bg-gradient-to-t from-paper via-paper/10 to-transparent" aria-hidden="true"></div>
+    <div class="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-paper/60 to-transparent" aria-hidden="true"></div>
+    <div class="page-frame relative pb-14 md:pb-20">
+        <h1 class="max-w-3xl font-display text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">{{ page.hero_heading }}</h1>
+        {% if page.hero_text %}<p class="mt-5 max-w-xl text-base text-ink/80 md:text-lg">{{ page.hero_text }}</p>{% endif %}
+    </div>
+</section>
+
+<section class="page-frame pt-16">
+    <p class="text-muted">Der Shop ist im Aufbau.</p>
+</section>
+{% endblock content %}

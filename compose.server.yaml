@@ -1,0 +1,30 @@
+# Zusätze nur für den Server: Caddy mit HTTPS vor nginx.
+# Auf dem Server steht in der .env  COMPOSE_FILE=compose.yaml:compose.server.yaml
+# Dann reicht überall ein einfaches "docker compose ..." und die
+# Entwicklungsvariante (compose.override.yaml) wird nie versehentlich geladen.
+
+services:
+  # nginx ist nur noch intern erreichbar, nach außen spricht Caddy.
+  nginx:
+    ports: !reset []
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - nginx
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?SITE_ADDRESS in der .env setzen}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  # Enthält die Zertifikate. Nicht löschen, sonst wird neu angefragt.
+  caddy_data:
+  caddy_config:

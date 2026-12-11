@@ -1,0 +1,10 @@
+{% load wagtailcore_tags %}
+<ul class="flex flex-col gap-y-5 md:flex-row md:items-center md:gap-x-9 lg:gap-x-12">
+    {% for item in items %}
+    <li>
+        <a href="{% pageurl item.page %}"
+           class="text-lg uppercase tracking-[0.22em] transition-colors hover:text-accent-light md:text-xs {% if item.active %}text-accent-light{% endif %}"
+           {% if item.active %}aria-current="page"{% endif %}>{{ item.page.title }}</a>
+    </li>
+    {% endfor %}
+</ul>

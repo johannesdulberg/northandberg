@@ -1,0 +1,5 @@
+{% load wagtailcore_tags %}
+{# Seitenüberschrift, auf allen Seiten gleich. intro = Rich Text, subtitle = einfacher Text. #}
+<h1 class="page-title">{{ title }}</h1>
+{% if intro %}<div class="rich-text mt-4 max-w-2xl text-ink/75">{{ intro|richtext }}</div>{% endif %}
+{% if subtitle %}<p class="mt-4 max-w-2xl text-ink/75">{{ subtitle }}</p>{% endif %}

@@ -1,0 +1,52 @@
+{% load wagtailcore_tags core_tags %}
+{% with site_settings=settings.core.SiteSettings %}
+<footer class="mt-24 border-t border-line">
+    {# Handy: untereinander und zentriert. Ab md: zwei Spalten. #}
+    <div class="page-frame grid gap-12 pb-16 pt-12 text-center md:grid-cols-2 md:gap-8 md:text-left">
+
+        {# Links: Copyright, Rechtliches, Social Media #}
+        <div class="order-1 flex flex-col items-center md:items-start">
+            <p class="tracking-widest">© {% now "Y" %} {{ site_settings.brand_name }}</p>
+
+            {% legal_pages as legal %}
+            {% if legal %}
+            <ul class="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm md:justify-start">
+                {% for item in legal %}
+                <li><a class="underline underline-offset-4 transition-colors hover:text-accent-light" href="{% pageurl item %}">{{ item.title }}</a></li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            {% if site_settings.social_links.all %}
+            <ul class="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 md:mt-5">
+                {% for link in site_settings.social_links.all %}
+                <li>
+                    {% if link.icon_path %}
+                    <a href="{{ link.url }}" rel="noopener me" aria-label="{{ link.name }}" title="{{ link.name }}"
+                       class="flex size-9 items-center justify-center rounded-full bg-white/10 text-ink transition-colors hover:bg-accent">
+                        <svg class="size-[1.125rem]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ link.icon_path }}" /></svg>
+                    </a>
+                    {% else %}
+                    <a href="{{ link.url }}" rel="noopener me" class="text-sm underline underline-offset-4 transition-colors hover:text-accent-light">{{ link.name }}</a>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        {# Rechts: Kontakt #}
+        <address class="order-2 break-words not-italic leading-snug md:text-right">
+            {% if site_settings.contact_name %}<span class="block">{{ site_settings.contact_name }}</span>{% endif %}
+            {% if site_settings.street %}<span class="block">{{ site_settings.street }}</span>{% endif %}
+            {% if site_settings.postal_code_city %}<span class="block">{{ site_settings.postal_code_city }}</span>{% endif %}
+            {% if site_settings.email %}
+            <a class="mt-5 block underline underline-offset-4 transition-colors hover:text-accent-light" href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a>
+            {% endif %}
+            {% if site_settings.phone %}
+            <a class="block transition-colors hover:text-accent-light" href="tel:{{ site_settings.phone|cut:' ' }}">{{ site_settings.phone }}</a>
+            {% endif %}
+        </address>
+    </div>
+</footer>
+{% endwith %}

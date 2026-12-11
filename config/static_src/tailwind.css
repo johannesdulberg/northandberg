@@ -1,0 +1,195 @@
+/*
+  Eingabedatei für Tailwind. Daraus entsteht config/static/css/tailwind.css
+  (nicht im Repo, wird beim Bauen bzw. vom tailwind-Container erzeugt).
+
+  source("../..") legt fest, wo Tailwind nach verwendeten Klassen sucht:
+  im ganzen Projektordner, also in allen Templates und Python-Dateien.
+*/
+@import "tailwindcss" source("../..");
+
+html {
+  color-scheme: dark;
+}
+
+/* Erzeugte und hochgeladene Dateien nicht durchsuchen. */
+@source not "../../static";
+@source not "../../media";
+
+/* Klassen, die nur in site.js stehen (Collage der Foto-Bibliothek). */
+@source "../static/js";
+
+/*
+  Schriften liegen als Dateien im Projekt (config/static/fonts) und werden vom
+  eigenen Server geladen, nicht von Google (DSGVO). Beide stehen unter
+  der freien Lizenz OFL. Es sind variable Schriften: eine Datei, alle Stärken.
+*/
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/montserrat-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Nunito Sans";
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("../fonts/nunito-sans-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+/*
+  Farben und Schriften der Seite an einer Stelle, abgelesen aus den Screenshots
+  der Mockups (dunkles Design). In Templates als Klassen nutzbar, z. B.
+  bg-paper (Hintergrund), text-ink (Text), text-accent, font-display.
+*/
+@theme {
+  --color-paper: #121314; /* Hintergrund */
+  --color-panel: #1b1c1e; /* Flächen, Karten */
+  --color-ink: #f2efe9; /* Text */
+  --color-accent: #9c3b32; /* Knöpfe, aktiver Menüpunkt, Hover */
+  --color-accent-light: #c4594d; /* Akzent als Text auf dunklem Grund */
+  --color-muted: #9a9894;
+  --color-line: #2c2d30;
+
+  /* Fließtext und Navigation. Avenir nur als Ersatz, falls die Schriftdatei nicht lädt. */
+  --font-sans: "Nunito Sans", "Avenir Next", Avenir, ui-sans-serif, system-ui, sans-serif;
+  /* Schriftzug im Kopf. */
+  --font-display: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+  Gemeinsamer Rahmen aller Seiten: gleiche Breite und gleicher Rand wie die
+  Kopfleiste, damit alles auf einer Linie mit dem Schriftzug beginnt.
+*/
+@utility page-frame {
+  width: 100%;
+  max-width: var(--breakpoint-2xl);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Abstand von der Kopfleiste bis zur Seitenüberschrift, überall gleich. */
+@utility page-top {
+  padding-top: 2.5rem;
+  @media (width >= 48rem) {
+    padding-top: 4rem;
+  }
+}
+
+/* Seitenüberschrift (FOTO, OTHER, ABOUT, CONTACT …). */
+@utility page-title {
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  @media (width >= 48rem) {
+    font-size: 2.25rem;
+  }
+}
+
+/* Kleine eckige Schaltfläche: Filter, Sprungmarken. */
+@utility pill {
+  display: inline-block;
+  border: 1px solid var(--color-line);
+  padding: 0.375rem 1rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: border-color 150ms, background-color 150ms, color 150ms;
+  &:hover {
+    border-color: var(--color-ink);
+  }
+  &[aria-current] {
+    border-color: var(--color-ink);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+}
+
+/* Filter der Foto-Seite: Pillen in einer halbdurchsichtigen Leiste. */
+@utility filter-pill {
+  flex-shrink: 0;
+  border-radius: 9999px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  @media (width >= 40rem) {
+    padding: 0.5rem 1.25rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+  }
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 150ms;
+  &:hover {
+    background-color: rgb(255 255 255 / 0.12);
+  }
+  &[aria-current] {
+    background-color: var(--color-accent);
+  }
+}
+
+/* Scrollbalken ausblenden, Scrollen bleibt möglich (für die Bildreihen). */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+  Texte aus dem Editor im Admin (Einleitungen, About, Impressum). Der Editor
+  liefert nacktes HTML ohne Klassen, deshalb stehen die Abstände hier.
+*/
+@utility rich-text {
+  line-height: 1.7;
+
+  & > * + * {
+    margin-top: 1em;
+  }
+  & h2 {
+    margin-top: 2.2em;
+    font-size: 1.25rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  & h3 {
+    margin-top: 1.8em;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  & > :first-child {
+    margin-top: 0;
+  }
+  & a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 150ms;
+  }
+  & a:hover {
+    color: var(--color-accent-light);
+  }
+  & ul,
+  & ol {
+    padding-left: 1.4em;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & li + li {
+    margin-top: 0.4em;
+  }
+}

@@ -1,0 +1,24 @@
+# Geheimnisse und lokale Einstellungen
+.env
+config/settings/local.py
+
+# Von Django erzeugt
+/static/
+/media/
+*.sqlite3
+config/static/css/tailwind.css
+
+# Python
+__pycache__/
+*.pyc
+/venv/
+/.venv/
+
+# Editor / System
+.DS_Store
+.idea/
+.vscode/
+
+
+# Datenexporte (export-data.sh)
+/backup/

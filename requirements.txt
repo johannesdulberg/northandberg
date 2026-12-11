@@ -1,0 +1,6 @@
+Django==5.2.18
+wagtail==7.4.3
+psycopg[binary]==3.3.6
+gunicorn==26.2.0
+icalendar==7.3.2
+recurring-ical-events==3.8.2

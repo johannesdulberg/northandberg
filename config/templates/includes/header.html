@@ -1,0 +1,30 @@
+{% load core_tags %}
+{% with site_settings=settings.core.SiteSettings %}
+{# Feste Kopfleiste: Schriftzug links, Menü rechts. Auf dem Handy klappt das Menü unter der Leiste auf. #}
+<header class="fixed inset-x-0 top-0 z-40 border-b border-white/5 bg-paper/85 backdrop-blur-md">
+    <div class="page-frame flex h-16 items-center justify-between gap-6 md:h-20">
+        <a href="/" class="block min-w-0" aria-label="{{ site_settings.brand_name }}, zur Startseite">
+            <span class="block truncate font-display text-[0.95rem] font-semibold uppercase leading-none tracking-[0.38em] md:text-lg">{{ site_settings.brand_name }}</span>
+            {% if site_settings.tagline %}
+            <span class="mt-1.5 block truncate text-[0.6rem] uppercase leading-none tracking-[0.28em] text-muted md:text-[0.68rem]">{{ site_settings.tagline }}</span>
+            {% endif %}
+        </a>
+
+        {# Das Auf- und Zuklappen macht site.js. Die Symbole wechseln über aria-expanded. #}
+        <button type="button" data-nav-toggle aria-controls="main-nav" aria-expanded="false" aria-label="Menü"
+                class="group -mr-2 shrink-0 p-2 md:hidden">
+            <svg class="size-7 group-aria-expanded:hidden" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M4 10h24M4 16h24M4 22h24" />
+            </svg>
+            <svg class="hidden size-7 group-aria-expanded:block" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M7 7l18 18M25 7L7 25" />
+            </svg>
+        </button>
+
+        <nav id="main-nav" aria-label="Hauptnavigation"
+             class="absolute inset-x-0 top-full hidden border-b border-line bg-paper px-5 pb-8 pt-4 sm:px-8 md:static md:block md:border-0 md:bg-transparent md:p-0">
+            {% main_nav %}
+        </nav>
+    </div>
+</header>
+{% endwith %}
