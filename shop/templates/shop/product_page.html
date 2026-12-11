@@ -41,8 +41,8 @@
                                    {% if not variant.in_stock %}disabled{% elif variant == default_variant %}checked{% endif %}>
                             <span class="flex items-center justify-between gap-4 border border-line px-4 py-3 transition-colors hover:border-ink peer-checked:border-accent peer-checked:bg-accent/15 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink">
                                 <span>
-                                    <span class="block font-medium">{{ variant.paper.name }} · {{ variant.size }}</span>
-                                    {% if variant.paper.description %}<span class="mt-0.5 block text-sm text-muted">{{ variant.paper.description }}</span>{% endif %}
+                                    <span class="block font-medium">{{ variant.paper }} · {{ variant.size }}</span>
+                                    {% if variant.paper_description %}<span class="mt-0.5 block text-sm text-muted">{{ variant.paper_description }}</span>{% endif %}
                                 </span>
                                 <span class="shrink-0 text-right">
                                     <span class="block">{{ variant.price|euro }}</span>

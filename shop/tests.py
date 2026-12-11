@@ -6,7 +6,7 @@ from wagtail.images.tests.utils import get_test_image_file
 from wagtail.images import get_image_model
 from wagtail.models import Site
 
-from shop.models import Paper, ProductImage, ProductPage, ProductVariant, ShopIndexPage
+from shop.models import ProductImage, ProductPage, ProductVariant, ShopIndexPage
 from shop.templatetags.shop_tags import euro
 
 
@@ -21,12 +21,10 @@ class ShopTests(TestCase):
         call_command("seite_einrichten", stdout=open("/dev/null", "w"))
         self.shop = ShopIndexPage.objects.get()
         image = get_image_model().objects.create(title="Test", file=get_test_image_file())
-        rag = Paper.objects.create(name="Hahnemühle Photo Rag", description="308 g/m², matt")
-        baryta = Paper.objects.create(name="Baryta")
         self.product = self.shop.add_child(instance=ProductPage(title="Nebelwald", slug="nebelwald", location="Sauerland"))
         ProductImage.objects.create(page=self.product, image=image)
-        ProductVariant.objects.create(page=self.product, paper=rag, size="A3", price=Decimal("89"), stock=0, sort_order=0)
-        ProductVariant.objects.create(page=self.product, paper=baryta, size="A4", price=Decimal("49"), stock=1, sort_order=1)
+        ProductVariant.objects.create(page=self.product, paper="Hahnemühle Photo Rag", paper_description="308 g/m², matt", size="A3", price=Decimal("89"), stock=0, sort_order=0)
+        ProductVariant.objects.create(page=self.product, paper="Baryta", size="A4", price=Decimal("49"), stock=1, sort_order=1)
         self.product.save_revision().publish()
 
     def test_overview_and_home_list_product_with_lowest_available_price(self):
@@ -39,6 +37,7 @@ class ShopTests(TestCase):
     def test_product_page_shows_variants_and_stock(self):
         html = self.client.get("/prints/nebelwald/").content.decode()
         self.assertIn("Hahnemühle Photo Rag · A3", html)
+        self.assertIn("308 g/m², matt", html)
         self.assertIn("Ausverkauft", html)
         self.assertIn("Nur noch 1 Stück", html)
         self.assertIn("inkl. MwSt., zzgl. Versand", html)

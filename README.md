@@ -34,6 +34,7 @@ schreibt `config/static/css/tailwind.css` neu. Eigene Regeln gehören in
 
 - **Navigation:** aus dem Seitenbaum. Eine Seite erscheint im Menü, wenn sie direkt unter der Startseite liegt, veröffentlicht ist und unter "Werbung" "In Menüs anzeigen" gesetzt ist.
 - **Fußzeile:** Textseiten direkt unter der Startseite, die nicht im Menü stehen, erscheinen dort automatisch (Impressum, AGB …).
+- **Prints:** links im Admin "Neues Motiv". Alles in einem Formular: Titel, Text, Aufnahmeort, Bilder und Varianten (Papier, Größe, Preis, Bestand). Der große Knopf unten veröffentlicht direkt.
 - **Kopf- und Fußzeile:** Einstellungen → Kopf- und Fußzeile (Name, Untertitel, Kontakt, Social Media).
 
 Offene Aufgaben: [TODO.md](TODO.md).

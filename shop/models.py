@@ -1,8 +1,7 @@
 """Produkte: ein Motiv ist eine Seite, darunter die Varianten (Papier, Größe, Preis, Bestand).
 
-Im Admin:
-- Snippets -> Papiere: einmal anlegen, in allen Motiven wiederverwenden.
-- Seiten -> Prints -> Motiv hinzufügen: Bilder, Text, Varianten.
+Im Admin: links "Neues Motiv". Alles steht in einem Formular: Titel, Text,
+Bilder und die Varianten mit Papier, Größe, Preis und Bestand.
 """
 
 from decimal import Decimal
@@ -14,29 +13,8 @@ from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel
 from wagtail.fields import RichTextField
 from wagtail.images import get_image_model_string
 from wagtail.models import Orderable, Page
-from wagtail.snippets.models import register_snippet
 
 SIMPLE_FEATURES = ["bold", "italic", "link"]
-
-
-@register_snippet
-class Paper(models.Model):
-    """Ein Papier, auf dem gedruckt wurde, z. B. Hahnemühle Photo Rag."""
-
-    name = models.CharField("Name", max_length=80, unique=True)
-    description = models.CharField(
-        "Beschreibung", max_length=250, blank=True, help_text="Zum Beispiel: 308 g/m², matt, Baumwolle, museumstauglich."
-    )
-
-    panels = [FieldPanel("name"), FieldPanel("description")]
-
-    class Meta:
-        ordering = ["name"]
-        verbose_name = "Papier"
-        verbose_name_plural = "Papiere"
-
-    def __str__(self):
-        return self.name
 
 
 class ShopIndexPage(Page):
@@ -127,7 +105,10 @@ class ProductVariant(Orderable):
     """Eine kaufbare Ausführung eines Motivs. Bestand = Anzahl fertiger Drucke, die da sind."""
 
     page = ParentalKey(ProductPage, on_delete=models.CASCADE, related_name="variants")
-    paper = models.ForeignKey(Paper, verbose_name="Papier", on_delete=models.PROTECT, related_name="variants")
+    paper = models.CharField("Papier", max_length=80, help_text="Zum Beispiel: Hahnemühle Photo Rag")
+    paper_description = models.CharField(
+        "Papier-Details", max_length=150, blank=True, help_text="Optional, z. B.: 308 g/m², matt, Baumwolle"
+    )
     size = models.CharField("Größe", max_length=60, help_text="Zum Beispiel: A3 oder 30 × 40 cm")
     price = models.DecimalField(
         "Preis (€)", max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal("0.50"))]
@@ -137,7 +118,14 @@ class ProductVariant(Orderable):
 
     panels = [
         MultiFieldPanel(
-            [FieldPanel("paper"), FieldPanel("size"), FieldPanel("price"), FieldPanel("stock"), FieldPanel("sku")],
+            [
+                FieldPanel("paper"),
+                FieldPanel("paper_description"),
+                FieldPanel("size"),
+                FieldPanel("price"),
+                FieldPanel("stock"),
+                FieldPanel("sku"),
+            ],
             heading="Variante",
         )
     ]
