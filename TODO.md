@@ -20,5 +20,5 @@
 
 ## Server
 
-- [ ] **Gemeinsamer Server mit jonaswebsite:** Zwei Caddy-Container gehen nicht (beide wollen Port 80/443). Lösung: ein Caddy für beide Domains, der Shop hängt ohne eigenes Caddy am selben Docker-Netz. Beim Umzug auf netcup einrichten.
-- [ ] Domain northandberg.de (oder was es wird) in `.env.example` und `caddy/Caddyfile` anpassen.
+- [x] **Gemeinsamer Server mit jonaswebsite:** ein Caddy (in jonaswebsite) für beide, der Shop hängt am Netz "web". Vorschau: https://shop.167-172-186-75.sslip.io
+- [ ] Echte Domain: in jonaswebsite `.env` SHOP_ADDRESS setzen, hier ALLOWED_HOSTS/CSRF/WAGTAILADMIN_BASE_URL anpassen, noindex in jonaswebsite/caddy/Caddyfile entfernen.
