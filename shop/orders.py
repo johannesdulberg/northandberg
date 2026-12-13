@@ -30,7 +30,8 @@ class Order(models.Model):
     status = models.CharField("Status", max_length=20, choices=Status.choices, default=Status.OPEN)
 
     email = models.EmailField("E-Mail")
-    name = models.CharField("Name", max_length=120)
+    first_name = models.CharField("Vorname", max_length=60)
+    last_name = models.CharField("Nachname", max_length=60)
     street = models.CharField("Straße und Hausnummer", max_length=150)
     address_extra = models.CharField("Adresszusatz", max_length=150, blank=True)
     postal_code = models.CharField("PLZ", max_length=10)
@@ -56,6 +57,11 @@ class Order(models.Model):
 
     def __str__(self):
         return f"{self.number} – {self.name}"
+
+    @property
+    def name(self):
+        """Voller Name für Anzeige, Versandlabel usw."""
+        return f"{self.first_name} {self.last_name}".strip()
 
     @property
     def total_display(self):

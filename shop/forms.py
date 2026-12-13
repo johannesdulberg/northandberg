@@ -6,10 +6,11 @@ from .orders import Order
 class CheckoutForm(forms.ModelForm):
     class Meta:
         model = Order
-        fields = ["email", "name", "street", "address_extra", "postal_code", "city"]
+        fields = ["email", "first_name", "last_name", "street", "address_extra", "postal_code", "city"]
         widgets = {
             "email": forms.EmailInput(attrs={"autocomplete": "email"}),
-            "name": forms.TextInput(attrs={"autocomplete": "name"}),
+            "first_name": forms.TextInput(attrs={"autocomplete": "given-name"}),
+            "last_name": forms.TextInput(attrs={"autocomplete": "family-name"}),
             "street": forms.TextInput(attrs={"autocomplete": "address-line1"}),
             "address_extra": forms.TextInput(attrs={"autocomplete": "address-line2"}),
             "postal_code": forms.TextInput(attrs={"autocomplete": "postal-code", "inputmode": "numeric"}),

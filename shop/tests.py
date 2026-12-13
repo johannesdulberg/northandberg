@@ -141,7 +141,7 @@ class CartTests(TestCase):
 
 
 class CheckoutTests(TestCase):
-    ADDRESS = {"email": "kunde@example.com", "name": "Erika Muster", "street": "Weg 1", "postal_code": "59494", "city": "Soest"}
+    ADDRESS = {"email": "kunde@example.com", "first_name": "Erika", "last_name": "Muster", "street": "Weg 1", "postal_code": "59494", "city": "Soest"}
 
     def setUp(self):
         call_command("seite_einrichten", stdout=open("/dev/null", "w"))

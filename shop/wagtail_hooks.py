@@ -87,9 +87,9 @@ class OrderViewSet(SnippetViewSet):
     menu_label = "Bestellungen"
     menu_order = 92
     add_to_admin_menu = True
-    list_display = ["number", "name", Column("total_display", label="Gesamt"), "status", "created_at"]
+    list_display = ["number", Column("name", label="Name"), Column("total_display", label="Gesamt"), "status", "created_at"]
     list_filter = ["status"]
-    search_fields = ["number", "name", "email"]
+    search_fields = ["number", "first_name", "last_name", "email"]
     inspect_view_enabled = True
     copy_view_enabled = False
 
@@ -106,7 +106,8 @@ class OrderViewSet(SnippetViewSet):
         MultiFieldPanel(
             [
                 FieldPanel("number", read_only=True),
-                FieldRowPanel([FieldPanel("name", read_only=True), FieldPanel("email", read_only=True)]),
+                FieldRowPanel([FieldPanel("first_name", read_only=True), FieldPanel("last_name", read_only=True)]),
+                FieldPanel("email", read_only=True),
                 FieldPanel("street", read_only=True),
                 FieldPanel("address_extra", read_only=True),
                 FieldRowPanel([FieldPanel("postal_code", read_only=True), FieldPanel("city", read_only=True)]),

@@ -10,11 +10,12 @@
 
     <form method="post" novalidate class="mt-10 grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
         {% csrf_token %}
-        <fieldset class="grid content-start gap-5">
+        <fieldset class="grid content-start gap-5 sm:grid-cols-2">
             <legend class="mb-5 font-display text-lg font-semibold">Lieferadresse</legend>
-            {% if form.non_field_errors %}<p class="text-sm text-accent-light">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+            {% if form.non_field_errors %}<p class="sm:col-span-2 text-sm text-accent-light">{{ form.non_field_errors|join:" " }}</p>{% endif %}
             {% for field in form %}
-            <label class="grid gap-1.5 text-sm {% if field.name == 'postal_code' %}sm:max-w-40{% endif %}">
+            {% comment %}Vor- und Nachname nebeneinander, alles andere über die volle Breite.{% endcomment %}
+            <label class="grid gap-1.5 text-sm {% if field.name != 'first_name' and field.name != 'last_name' %}sm:col-span-2{% endif %} {% if field.name == 'postal_code' %}sm:max-w-40{% endif %}">
                 <span>{{ field.label }}{% if not field.field.required %} <span class="text-muted">(optional)</span>{% endif %}</span>
                 <input type="{{ field.field.widget.input_type }}" name="{{ field.html_name }}" value="{{ field.value|default:'' }}"
                        {% for k, v in field.field.widget.attrs.items %}{{ k }}="{{ v }}" {% endfor %}
@@ -23,7 +24,7 @@
                 {% for error in field.errors %}<span class="text-accent-light">{{ error }}</span>{% endfor %}
             </label>
             {% endfor %}
-            <p class="text-sm text-muted">Versand vorerst nur innerhalb Deutschlands.</p>
+            <p class="sm:col-span-2 text-sm text-muted">Versand vorerst nur innerhalb Deutschlands.</p>
         </fieldset>
 
         <aside class="lg:sticky lg:top-28 lg:self-start">
