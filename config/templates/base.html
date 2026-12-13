@@ -42,6 +42,12 @@
         {# Trennlinie unter der Kopfzeile, bisher nur auf der Foto-Seite. #}
         {% block header_divider %}{% endblock %}
 
+        {% if shop_test_mode %}
+        <div class="fixed inset-x-0 bottom-0 z-50 bg-accent px-5 py-2 text-center text-xs tracking-wide">
+            Vorschau: Hier lässt sich nichts wirklich kaufen. Preise und Bestände sind Beispiele.
+        </div>
+        {% endif %}
+
         {% if messages %}
         {# Kurze Hinweise, z. B. "liegt im Warenkorb" #}
         <div class="page-frame pt-6" role="status">

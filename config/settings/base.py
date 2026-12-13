@@ -81,6 +81,7 @@ TEMPLATES = [
                 # Stellt die Einstellungen aus dem Admin in Templates bereit (settings.core.SiteSettings).
                 "wagtail.contrib.settings.context_processors.settings",
                 "shop.context_processors.cart_count",
+                "shop.context_processors.test_mode",
             ],
         },
     },

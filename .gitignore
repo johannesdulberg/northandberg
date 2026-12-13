@@ -22,3 +22,6 @@ __pycache__/
 
 # Datenexporte (export-data.sh)
 /backup/
+
+# Passwort der Vorschau (nur auf dem Server)
+/nginx/auth/

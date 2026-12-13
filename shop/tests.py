@@ -240,3 +240,14 @@ class CheckoutTests(TestCase):
         edit = self.client.get(f"/admin/snippets/shop/order/edit/{order.pk}/")
         self.assertContains(edit, "Nebelwald")
         self.assertContains(edit, "Erika Muster")
+
+
+class PreviewBannerTests(TestCase):
+    def test_banner_only_in_test_mode(self):
+        from django.test import override_settings
+
+        call_command("seite_einrichten", stdout=open("/dev/null", "w"))
+        with override_settings(SHOP_TEST_PAYMENT=True):
+            self.assertContains(self.client.get("/"), "Hier lässt sich nichts wirklich kaufen")
+        with override_settings(SHOP_TEST_PAYMENT=False):
+            self.assertNotContains(self.client.get("/"), "Hier lässt sich nichts wirklich kaufen")

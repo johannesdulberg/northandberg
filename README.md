@@ -74,3 +74,19 @@ Seite: http://localhost:8081
 | `pages/` | Textseiten (Rechtliches) |
 | `compose.yaml` | Die Container wie auf dem Server; `compose.override.yaml` für die Entwicklung |
 | `.env` | Geheimnisse pro Umgebung, nicht im Repo (Vorlage: `.env.example`) |
+
+## Vorschau mit Passwort (Server)
+
+Solange der Shop nicht live ist, fragt der Browser nach Benutzer und Passwort.
+Auf dem Server im Ordner des Shops:
+
+```
+mkdir -p nginx/auth
+printf 'auth_basic "Vorschau";\nauth_basic_user_file /etc/nginx/auth/htpasswd;\n' > nginx/auth/vorschau.conf
+printf "jonas:%s\n" "$(openssl passwd -apr1)" > nginx/auth/htpasswd
+docker compose up -d nginx
+```
+
+`openssl` fragt zweimal nach dem Passwort. Zum Livegang `rm -r nginx/auth` und
+`docker compose up -d nginx`. Achtung: Mit Passwort erreicht auch Stripe den Shop
+nicht, Webhooks erst testen, wenn das Passwort weg ist (oder den Webhook-Pfad ausnehmen).

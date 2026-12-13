@@ -9,6 +9,9 @@
 services:
   nginx:
     ports: !reset []
+    volumes:
+      # Passwort für die Vorschau (siehe README). Ordner darf leer sein.
+      - ./nginx/auth:/etc/nginx/auth:ro
     networks:
       default:
       web:
